@@ -1,6 +1,6 @@
 ---
 name: whatsapp-group-summary
-description: Daily WhatsApp group digest — pull a 24h window of messages from Lextrove, summarize in the group's language with a dated header, deliver to any chat. Template: no secrets, no hardcoded names.
+description: "Daily WhatsApp group digest — pull a 24h window of messages from Lextrove, summarize in the requested language (default English) with a dated header, deliver to any chat. Template — no secrets, no hardcoded names."
 category: devops
 metadata:
   tags: [whatsapp, lextrove, digest, summary, cron, template]
