@@ -18,6 +18,7 @@ This is a **template skill**: every value (group name, JID, window, language, de
 - User asks for a daily / periodic summary of a WhatsApp group
 - Setting up the recurring digest cron for a group
 - One-off "what happened in group X recently" requests
+- Custom-window requests: "summarize the last 12h in group Y" or "summarize the last 200 messages in group X" — both modes supported
 
 ## Runtime configuration
 
@@ -25,21 +26,29 @@ This is a **template skill**: every value (group name, JID, window, language, de
 |---|---|---|
 | `GROUP_NAME` | `הקבוצה המשפחתית` | Display name — used in the header AND for `resolve_entity` |
 | `GROUP_JID` | `972501234567-9876543210@g.us` | From `resolve_entity` → `identifier`; pass as `chat_id` (example, not real) |
-| `WINDOW_HOURS` | `24` | Summary window (default 24) |
+| `WINDOW_HOURS` | `24` | Time mode (default). Omit when using `MESSAGE_LIMIT` |
+| `MESSAGE_LIMIT` | `200` | Count mode — alternative to `WINDOW_HOURS`. Summarize the last N messages |
 | `SUMMARY_LANGUAGE` | `he` | Group's language; summary MUST be written in it |
 | `DELIVERY_TARGET` | `telegram:<chat_id>[:thread_id]` | Where the summary is delivered |
-| `MIN_MESSAGES` | `15` | Skip if fewer messages in window (wa_llm rule) |
+| `MIN_MESSAGES` | `15` | Skip if fewer messages in scope (wa_llm rule) |
+
+**Mode selection:** exactly one of `WINDOW_HOURS` (default 24) or `MESSAGE_LIMIT`. If the user says "last X hours" → time mode. If they say "last X messages" → count mode. Default is time mode, 24h.
 
 ## Pipeline
 
 1. **Resolve** — `resolve_entity(entity_type="group", query=GROUP_NAME)` → use the returned `identifier` as the JID. If not found, try alternate spellings (Hebrew/English).
-2. **Pull** — `list_messages(chat_id=GROUP_JID, from=<now - WINDOW_HOURS>, to=<now>, limit=100, session="all")`. Use `list_messages`, NOT `search_messages` — the latter needs a topic query and is flaky with Hebrew.
+2. **Pull** — `list_messages(chat_id=GROUP_JID, ...)`. Use `list_messages`, NOT `search_messages` — the latter needs a topic query and is flaky with Hebrew.
+   - **Time mode:** `from=<now - WINDOW_HOURS>, to=<now>, limit=100` (window in hours; compute `from` in UTC ISO-8601).
+   - **Count mode:** paginate with `cursor` (limit=100 per page) until you have ≥ `MESSAGE_LIMIT` messages or no more data. Messages come back newest-first — keep the first N.
+   - If the response has `has_more: true`, keep paging; Lextrove returns at most 100 per page.
 3. **Build the transcript** — one line per message, chronological:
    - `HH:MM <sender_name>: <body>`
    - Media messages: `<sender_name>: [image|video|sticker|document]`
    - Reactions: append ` · Reaction: ❤️` when `reaction_text` is present
    - Skip messages with `is_deleted=true` (revoked); keep everything else, including the owner's own messages (they add context)
-4. **Render the prompt** — fill `templates/summary_prompt.md` with `GROUP_NAME`, `DATE` (DD.MM.YYYY, local), `WINDOW_HOURS`, `SUMMARY_LANGUAGE`.
+4. **Render the prompt** — fill `templates/summary_prompt.md` with `GROUP_NAME`, `DATE` (DD.MM.YYYY, local), `SUMMARY_LANGUAGE`, and `WINDOW_LABEL`:
+   - Time mode: `24 השעות האחרונות` (or `{N} השעות האחרונות` for custom N, in the group's language)
+   - Count mode: `200 ההודעות האחרונות` (or `{N} ההודעות האחרונות`)
 5. **Generate** — run the prompt against the model. Output ONLY the summary text (header + body).
 6. **Deliver** — send to `DELIVERY_TARGET`. Include nothing else (no preamble, no "here's your summary").
 
@@ -53,7 +62,7 @@ This is a **template skill**: every value (group name, JID, window, language, de
 **<topic header>** - ...
 ```
 
-- Header is exactly: `סיכום של {WINDOW_HOURS} השעות האחרונות בקבוצה "{GROUP_NAME} {DATE}"` (adapted per language)
+- Header is exactly: `סיכום של {WINDOW_LABEL} בקבוצה "{GROUP_NAME} {DATE}"` (adapted per language) — e.g. `סיכום של 12 השעות האחרונות...` or `סיכום של 200 ההודעות האחרונות...`
 - Body: topics as bold headers, each a short paragraph; tag people as `@DisplayName`; weave in 1-2 short quotes where they add flavor; light emoji
 - Casual, like a friend summarizing — not a corporate report
 

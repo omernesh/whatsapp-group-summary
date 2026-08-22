@@ -1,8 +1,8 @@
-Write a quick summary of what happened in the WhatsApp group "{{GROUP_NAME}}" during the last {{WINDOW_HOURS}} hours.
+Write a quick summary of what happened in the WhatsApp group "{{GROUP_NAME}}" during the last {{WINDOW_LABEL}}.
 
 - Write in {{SUMMARY_LANGUAGE}} — the same language as the group. You MUST use the group's language.
 - Start with exactly this header line (translated to the group's language if needed):
-  סיכום של {{WINDOW_HOURS}} השעות האחרונות בקבוצה "{{GROUP_NAME}} {{DATE}}"
+  סיכום של {{WINDOW_LABEL}} בקבוצה "{{GROUP_NAME}} {{DATE}}"
   ({{DATE}} is the current date in DD.MM.YYYY format)
 - Use a casual conversational writing style, like a friend summarizing the chat.
 - Group the content into topics. Give each topic a bold header.
