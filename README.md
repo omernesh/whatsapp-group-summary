@@ -4,17 +4,17 @@ A template Hermes skill for daily WhatsApp group digests — powered by [Lextrov
 
 ## What it does
 
-Pulls the last 24h (configurable) of messages for a group from Lextrove, renders a timestamped transcript, and asks the LLM to produce a casual, topic-grouped summary **in the group's language**, with a dated header and `@Name` tags.
+Pulls the last 24h (configurable) of messages for a group from Lextrove, renders a timestamped transcript, and asks the LLM to produce a casual, topic-grouped summary **in the language you choose** (default: English), with a dated header and `@Name` tags.
 
 Example output header:
 
 ```
-סיכום של 24 השעות האחרונות בקבוצה "החמרמרייה 22.08.2026"
+Summary of the last 24 hours in the group "Family Group" (22.08.2026)
 ```
 
 ## Why a template?
 
-This repo is deliberately generic — **no secrets, no hardcoded group names, no phone numbers**. Every value (group name, JID, window, language, delivery target) is supplied at runtime by the agent or the cron prompt. Fork it, install it, point it at any group.
+This repo is deliberately generic — **no secrets, no hardcoded group names, no phone numbers**. Every value (group name, JID, window, language, delivery target) is supplied at runtime by the agent or the cron prompt. Summaries default to English; ask for any language and the output (including the header) is written in it. Fork it, install it, point it at any group.
 
 ## Install
 

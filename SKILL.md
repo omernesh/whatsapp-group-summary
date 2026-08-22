@@ -24,11 +24,11 @@ This is a **template skill**: every value (group name, JID, window, language, de
 
 | Variable | Example | Notes |
 |---|---|---|
-| `GROUP_NAME` | `הקבוצה המשפחתית` | Display name — used in the header AND for `resolve_entity` |
+| `GROUP_NAME` | `Family Group` | Display name — used in the header AND for `resolve_entity` |
 | `GROUP_JID` | `972501234567-9876543210@g.us` | From `resolve_entity` → `identifier`; pass as `chat_id` (example, not real) |
 | `WINDOW_HOURS` | `24` | Time mode (default). Omit when using `MESSAGE_LIMIT` |
 | `MESSAGE_LIMIT` | `200` | Count mode — alternative to `WINDOW_HOURS`. Summarize the last N messages |
-| `SUMMARY_LANGUAGE` | `he` | Group's language; summary MUST be written in it |
+| `SUMMARY_LANGUAGE` | `en` | Output language. User-specified; **default English** when not specified. Any language the model supports |
 | `DELIVERY_TARGET` | `telegram:<chat_id>[:thread_id]` | Where the summary is delivered |
 | `MIN_MESSAGES` | `15` | Skip if fewer messages in scope (wa_llm rule) |
 
@@ -46,23 +46,23 @@ This is a **template skill**: every value (group name, JID, window, language, de
    - Media messages: `<sender_name>: [image|video|sticker|document]`
    - Reactions: append ` · Reaction: ❤️` when `reaction_text` is present
    - Skip messages with `is_deleted=true` (revoked); keep everything else, including the owner's own messages (they add context)
-4. **Render the prompt** — fill `templates/summary_prompt.md` with `GROUP_NAME`, `DATE` (DD.MM.YYYY, local), `SUMMARY_LANGUAGE`, and `WINDOW_LABEL`:
-   - Time mode: `24 השעות האחרונות` (or `{N} השעות האחרונות` for custom N, in the group's language)
-   - Count mode: `200 ההודעות האחרונות` (or `{N} ההודעות האחרונות`)
+4. **Render the prompt** — fill `templates/summary_prompt.md` with `GROUP_NAME`, `DATE` (DD.MM.YYYY, local), `SUMMARY_LANGUAGE` (default `en`), and `WINDOW_LABEL`:
+   - Time mode: `24 hours` (or `{N} hours` for custom N)
+   - Count mode: `200 messages` (or `{N} messages`)
 5. **Generate** — run the prompt against the model. Output ONLY the summary text (header + body).
 6. **Deliver** — send to `DELIVERY_TARGET`. Include nothing else (no preamble, no "here's your summary").
 
 ## Output format
 
 ```
-סיכום של 24 השעות האחרונות בקבוצה "<GROUP_NAME> <DD.MM.YYYY>"
+Summary of the last 24 hours in the group "Family Group" (22.08.2026)
 
 **<topic header>** - <casual retelling with @Name tags, short quotes, light emoji>
 
 **<topic header>** - ...
 ```
 
-- Header is exactly: `סיכום של {WINDOW_LABEL} בקבוצה "{GROUP_NAME} {DATE}"` (adapted per language) — e.g. `סיכום של 12 השעות האחרונות...` or `סיכום של 200 ההודעות האחרונות...`
+- Header is exactly: `Summary of the last {WINDOW_LABEL} in the group "{GROUP_NAME}" ({DATE})` — translated into `SUMMARY_LANGUAGE` (e.g. Spanish: `Resumen de las últimas 12 horas en el grupo "..." (22.08.2026)`)
 - Body: topics as bold headers, each a short paragraph; tag people as `@DisplayName`; weave in 1-2 short quotes where they add flavor; light emoji
 - Casual, like a friend summarizing — not a corporate report
 
@@ -89,5 +89,5 @@ Adjust `schedule` to local evening time for the group's timezone. The prompt mus
 - **Check `total_count` / `has_more`** — if the window exceeds the page, paginate with `cursor` or shrink the window.
 - **Media messages have `body: null`** — don't drop them; render `[image]`/`[video]` etc. from `message_type`.
 - **Reactions arrive as separate messages** (`message_type: reaction`) with `reaction_text` — fold them onto the quoted message rather than treating them as standalone lines, or render as their own short line.
-- **Same language as the group, always** — a Hebrew group gets a Hebrew summary even if the requester writes in English.
+- **Language is user-chosen, default English** — summarize in the user's requested language. If none is specified, English, even if the group writes in another language. Do not infer language from the chat content.
 - **This skill is public** — no secrets, no real group names, no phone numbers. All config at runtime.
