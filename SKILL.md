@@ -36,8 +36,8 @@ This is a **template skill**: every value (group name, JID, window, language, de
 
 ## Pipeline
 
-1. **Resolve** — `resolve_entity(entity_type="group", query=GROUP_NAME)` → use the returned `identifier` as the JID. If not found, try alternate spellings (Hebrew/English).
-2. **Pull** — `list_messages(chat_id=GROUP_JID, ...)`. Use `list_messages`, NOT `search_messages` — the latter needs a topic query and is flaky with Hebrew.
+1. **Resolve** — `resolve_entity(entity_type="group", query=GROUP_NAME)` → use the returned `identifier` as the JID. If not found, try alternate spellings (e.g. local script vs Latin).
+2. **Pull** — `list_messages(chat_id=GROUP_JID, ...)`. Use `list_messages`, NOT `search_messages` — the latter needs a topic query and is flaky with non-Latin text.
    - **Time mode:** `from=<now - WINDOW_HOURS>, to=<now>, limit=100` (window in hours; compute `from` in UTC ISO-8601).
    - **Count mode:** paginate with `cursor` (limit=100 per page) until you have ≥ `MESSAGE_LIMIT` messages or no more data. Messages come back newest-first — keep the first N.
    - If the response has `has_more: true`, keep paging; Lextrove returns at most 100 per page.
@@ -84,7 +84,7 @@ Adjust `schedule` to local evening time for the group's timezone. The prompt mus
 ## Pitfalls
 
 - **`resolve_entity` returns the JID as `identifier`** — that's the `chat_id` for `list_messages`. The UUID `id` is for `get_group`/`get_entity_profile`, not for message pulls.
-- **Never use `search_messages` for the dump** — FTS needs ≥2 chars and Hebrew hybrid search can fail. `list_messages` with `from`/`to` is the reliable path (verified 2026-08-22).
+- **Never use `search_messages` for the dump** — FTS needs ≥2 chars and hybrid search can fail on non-Latin text. `list_messages` with `from`/`to` is the reliable path (verified 2026-08-22).
 - **Lextrove is slow** — calls can take 1-5 min. In cron, keep the window tight (limit 100) and don't fan out to many groups per run.
 - **Check `total_count` / `has_more`** — if the window exceeds the page, paginate with `cursor` or shrink the window.
 - **Media messages have `body: null`** — don't drop them; render `[image]`/`[video]` etc. from `message_type`.
