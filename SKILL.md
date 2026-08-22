@@ -23,8 +23,8 @@ This is a **template skill**: every value (group name, JID, window, language, de
 
 | Variable | Example | Notes |
 |---|---|---|
-| `GROUP_NAME` | `החמרמרייה` | Display name — used in the header AND for `resolve_entity` |
-| `GROUP_JID` | `972544329000-1455114978@g.us` | From `resolve_entity` → `identifier`; pass as `chat_id` |
+| `GROUP_NAME` | `הקבוצה המשפחתית` | Display name — used in the header AND for `resolve_entity` |
+| `GROUP_JID` | `972501234567-9876543210@g.us` | From `resolve_entity` → `identifier`; pass as `chat_id` (example, not real) |
 | `WINDOW_HOURS` | `24` | Summary window (default 24) |
 | `SUMMARY_LANGUAGE` | `he` | Group's language; summary MUST be written in it |
 | `DELIVERY_TARGET` | `telegram:<chat_id>[:thread_id]` | Where the summary is delivered |
