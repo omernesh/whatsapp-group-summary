@@ -10,6 +10,7 @@ Write a quick summary of what happened in the WhatsApp group "{{GROUP_NAME}}" du
 - Weave in 1-2 short quotes from the conversation where they add flavor.
 - Light emoji, sparingly.
 - Keep it short and sweet — a few paragraphs, not a wall of text.
+- End with a "Resources and links" section (translated into {{SUMMARY_LANGUAGE}}): list every URL shared in the conversation, deduplicated, one per line, as "- <short description or domain>: <URL>". If no links were shared in the window, omit this section entirely.
 
 Here is the conversation transcript:
 

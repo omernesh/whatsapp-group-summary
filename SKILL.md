@@ -60,11 +60,16 @@ Summary of the last 24 hours in the group "Family Group" (22.08.2026)
 **<topic header>** - <casual retelling with @Name tags, short quotes, light emoji>
 
 **<topic header>** - ...
+
+**Resources and links**
+- <short description or domain>: <URL>
+- <short description or domain>: <URL>
 ```
 
 - Header is exactly: `Summary of the last {WINDOW_LABEL} in the group "{GROUP_NAME}" ({DATE})` — translated into `SUMMARY_LANGUAGE` (e.g. Spanish: `Resumen de las últimas 12 horas en el grupo "..." (22.08.2026)`)
 - Body: topics as bold headers, each a short paragraph; tag people as `@DisplayName`; weave in 1-2 short quotes where they add flavor; light emoji
 - Casual, like a friend summarizing — not a corporate report
+- Footer: **Resources and links** (translated, e.g. Hebrew: `קישורים`) — every URL shared in the window, deduplicated, one per line: `- <short description or domain>: <URL>`. Omit the section if no links were shared (links already live in the transcript since bodies are included; no extra extraction step needed)
 
 ## Daily cron (optional — NOT pre-enabled)
 
