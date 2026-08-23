@@ -46,7 +46,8 @@ This is a **template skill**: every value (group name, JID, window, language, de
    - Media messages: `<sender_name>: [image|video|sticker|document]`
    - Reactions: append ` · Reaction: ❤️` when `reaction_text` is present
    - Skip messages with `is_deleted=true` (revoked); keep everything else, including the owner's own messages (they add context)
-4. **Render the prompt** — fill `templates/summary_prompt.md` with `GROUP_NAME`, `DATE` (DD.MM.YYYY, local), `SUMMARY_LANGUAGE` (default `en`), and `WINDOW_LABEL`:
+3b. **Collect attached files** — from the same pull, gather media messages (image/video/document/audio/sticker). For each, call `get_media_url(message_id)` (Lextrove MCP) to get a public presigned download link. Build the `FILES` block for the prompt, one line per file: `- [<type>] from @<sender> (HH:MM): <download URL>`. Skip files whose `download_status` is not usable or that return no `media_url`. Fetch these links as late as possible — presigned URLs are time-limited.
+4. **Render the prompt** — fill `templates/summary_prompt.md` with `GROUP_NAME`, `DATE` (DD.MM.YYYY, local), `SUMMARY_LANGUAGE` (default `en`), `WINDOW_LABEL`, and `FILES` (the media download links block from 3b; empty string when no media):
    - Time mode: `24 hours` (or `{N} hours` for custom N)
    - Count mode: `200 messages` (or `{N} messages`)
 5. **Generate** — run the prompt against the model. Output ONLY the summary text (header + body).
@@ -64,12 +65,17 @@ Summary of the last 24 hours in the group "Family Group" (22.08.2026)
 **Resources and links**
 - <short description or domain>: <URL>
 - <short description or domain>: <URL>
+
+**Files**
+- [image] from @Name: <download URL>
+- [document] filename.pdf: <download URL>
 ```
 
 - Header is exactly: `Summary of the last {WINDOW_LABEL} in the group "{GROUP_NAME}" ({DATE})` — translated into `SUMMARY_LANGUAGE` (e.g. Spanish: `Resumen de las últimas 12 horas en el grupo "..." (22.08.2026)`)
 - Body: topics as bold headers, each a short paragraph; tag people as `@DisplayName`; weave in 1-2 short quotes where they add flavor; light emoji
 - Casual, like a friend summarizing — not a corporate report
 - Footer: **Resources and links** (translated, e.g. Hebrew: `קישורים`) — every URL shared in the window, deduplicated, one per line: `- <short description or domain>: <URL>`. Omit the section if no links were shared (links already live in the transcript since bodies are included; no extra extraction step needed)
+- Files subsection: under the footer, list attached files as downloadables — `- [<type>] from @<sender>: <URL>` — using the presigned links from `get_media_url`. Omit entirely when the window had no media attachments.
 
 ## Daily cron (optional — NOT pre-enabled)
 
@@ -95,4 +101,5 @@ Adjust `schedule` to local evening time for the group's timezone. The prompt mus
 - **Media messages have `body: null`** — don't drop them; render `[image]`/`[video]` etc. from `message_type`.
 - **Reactions arrive as separate messages** (`message_type: reaction`) with `reaction_text` — fold them onto the quoted message rather than treating them as standalone lines, or render as their own short line.
 - **Language is user-chosen, default English** — summarize in the user's requested language. If none is specified, English, even if the group writes in another language. Do not infer language from the chat content.
+- **Media links expire** — `get_media_url` returns a time-limited presigned URL (mime_type + file_size + media_url). Fetch them in the same run as generation/delivery; a delayed delivery may carry dead links. Check `download_status` and drop files with no usable URL.
 - **This skill is public** — no secrets, no real group names, no phone numbers. All config at runtime.
